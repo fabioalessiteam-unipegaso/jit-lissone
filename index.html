@@ -75,6 +75,31 @@ table.cl td.pos { color:var(--muted); font-weight:800; width:20px; }
 a.admin-link { display:block; text-align:center; margin-top:28px; color:var(--muted); font-size:12.5px; text-decoration:underline; }
 #installBtn { display:none; align-items:center; gap:8px; margin-top:14px; background:var(--gold); color:#1a1200; border:none; border-radius:999px; padding:10px 18px; font-weight:800; font-size:14px; font-family:'Inter',sans-serif; cursor:pointer; box-shadow:0 6px 18px var(--gold-glow); }
 #installBtn.show { display:inline-flex; }
+
+/* NEWS */
+.news-card { border-left:3px solid var(--gold); }
+.news-card .ndate { color:var(--gold-light); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+.news-card h4 { margin:0 0 6px; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:18px; }
+.news-card p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; white-space:pre-wrap; }
+
+/* MATCH CARDS (stile Lissone Blu) */
+.mcard { background:var(--surface); border:1px solid var(--line2); border-radius:var(--radius-md); display:grid; grid-template-columns:64px 1fr; overflow:hidden; margin-bottom:10px; transition:transform .2s ease,border-color .2s ease; }
+.mcard:hover { transform:translateX(2px); border-color:rgba(240,180,41,0.3); }
+.mcard .mdate { background:linear-gradient(180deg,#3a2a00 0%,#241a00 100%); color:#fff; padding:10px 4px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:1px; }
+.mcard .mdate .dow { font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+.mcard .mdate .day { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:30px; line-height:1; }
+.mcard .mdate .mon { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.8; }
+.mcard .mdate .time { font-size:11px; font-weight:700; margin-top:5px; background:rgba(255,255,255,.15); border-radius:6px; padding:2px 4px; }
+.mcard .mbody { padding:10px 12px; min-width:0; }
+.mcard .mrow { display:grid; grid-template-columns:32px 1fr 44px; align-items:center; gap:8px; padding:4px 0; }
+.mcard .mrow + .mrow { border-top:1px solid var(--line2); }
+.mcard .crest { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:12px; color:#fff; flex:none; }
+.mcard .mteam { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mcard .mteam.win { color:var(--gold-light); }
+.mcard .mscore { text-align:center; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:20px; background:var(--input-bg); border:1.5px solid var(--subtle); border-radius:8px; padding:3px 0; }
+.mcard .mscore.win { border-color:var(--gold); color:var(--gold-light); }
+.mcard .mfoot { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; font-size:12px; color:var(--muted); }
+.mcard .mfoot a { color:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px; }
 </style>
 </head>
 <body>
@@ -87,13 +112,20 @@ a.admin-link { display:block; text-align:center; margin-top:28px; color:var(--mu
   </header>
 
   <nav class="tabs">
-    <a href="#squadre" data-tab="squadre" aria-current="true">Squadre</a>
+    <a href="#news" data-tab="news" aria-current="true">News</a>
+    <a href="#squadre" data-tab="squadre">Squadre</a>
     <a href="#calendario" data-tab="calendario">Calendario</a>
     <a href="#classifica" data-tab="classifica">Risultati</a>
     <a href="#palestre" data-tab="palestre">Palestre</a>
   </nav>
 
-  <section class="view active" id="v-squadre">
+  <section class="view active" id="v-news">
+    <h2 class="sec">News</h2>
+    <p class="sub">Le ultime novità dal torneo.</p>
+    <div id="newsList"><p class="empty">Caricamento…</p></div>
+  </section>
+
+  <section class="view" id="v-squadre">
     <h2 class="sec">Squadre</h2>
     <p class="sub">Tocca una squadra per vedere il roster.</p>
     <div id="squadreList"><p class="empty">Caricamento…</p></div>
@@ -136,18 +168,35 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-let SQUADRE = [], PALESTRE = [], PARTITE = [];
+let SQUADRE = [], PALESTRE = [], PARTITE = [], GIRONI = [], NEWS = [];
 const byId = (arr, id) => arr.find(x => x.id === id);
 const nomeSquadra = id => byId(SQUADRE, id)?.nome || '—';
 const nomePalestra = id => byId(PALESTRE, id)?.nome || '';
+const nomeGirone = id => byId(GIRONI, id)?.nome || '—';
+const ordineGirone = id => byId(GIRONI, id)?.ordine ?? 999;
+const gironiOrdinati = () => GIRONI.slice().sort((a,b)=>(a.ordine??0)-(b.ordine??0));
+
+const CREST_COLORS = ['#e05252','#3d6bff','#00b894','#f0b429','#9b59b6','#e67e22','#16a085','#d63384'];
+function crestColor(nome){
+  let h = 0;
+  for(const c of (nome||'')) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return CREST_COLORS[h % CREST_COLORS.length];
+}
+function crestInitials(nome){
+  const parole = (nome||'').trim().split(/\s+/).filter(Boolean);
+  return parole.slice(0,2).map(p=>p[0]).join('').toUpperCase() || '?';
+}
+function crestHtml(nome){
+  return `<div class="crest" style="background:${crestColor(nome)}">${crestInitials(nome)}</div>`;
+}
 
 function renderSquadre(){
   const el = document.getElementById('squadreList');
   if(!SQUADRE.length){ el.innerHTML = '<p class="empty">Nessuna squadra inserita ancora.</p>'; return; }
   const gironi = {};
   SQUADRE.forEach(s => { (gironi[s.girone||'—'] ||= []).push(s); });
-  el.innerHTML = Object.keys(gironi).sort().map(g => `
-    <h3 class="gname">Girone ${g}</h3>
+  el.innerHTML = Object.keys(gironi).sort((a,b)=>ordineGirone(a)-ordineGirone(b)).map(g => `
+    <h3 class="gname">${g==='—'?'Senza girone':nomeGirone(g)}</h3>
     ${gironi[g].map(s => `
       <div class="card">
         <div class="team-head" data-toggle="${s.id}">
@@ -171,42 +220,51 @@ function renderSquadre(){
 function renderCalendario(){
   const el = document.getElementById('calendarioList');
   if(!PARTITE.length){ el.innerHTML = '<p class="empty">Calendario non ancora pubblicato.</p>'; return; }
+  const DOW = ['dom','lun','mar','mer','gio','ven','sab'];
+  const MON = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
   const gironi = {};
-  PARTITE.slice().sort((a,b)=>(a.data+(a.ora||''))<(b.data+(b.ora||''))?-1:1)
-    .forEach(p => { (gironi[p.fase||p.girone||'—'] ||= []).push(p); });
-  el.innerHTML = Object.keys(gironi).sort().map(f => `
-    <h3 class="gname">${f}</h3>
+  PARTITE.slice().sort((a,b)=>((a.data||'')+(a.ora||''))<((b.data||'')+(b.ora||''))?-1:1)
+    .forEach(p => { (gironi[p.fase||'—'] ||= []).push(p); });
+  el.innerHTML = Object.keys(gironi).sort((a,b)=>ordineGirone(a)-ordineGirone(b)).map(f => `
+    <h3 class="gname">${f==='—'?'Da definire':nomeGirone(f)}</h3>
     ${gironi[f].map(p => {
       const giocata = p.puntiA!=null && p.puntiB!=null;
       const winA = giocata && p.puntiA>p.puntiB, winB = giocata && p.puntiB>p.puntiA;
       const d = p.data ? new Date(p.data+'T00:00:00') : null;
-      const dStr = d ? d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}) : '';
+      const dateBlock = d
+        ? `<div class="mdate"><span class="dow">${DOW[d.getDay()]}</span><span class="day">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span>${p.ora?`<span class="time">${p.ora}</span>`:''}</div>`
+        : `<div class="mdate"><span class="dow">da</span><span class="day">·</span><span class="mon">definire</span></div>`;
+      const nomeA = nomeSquadra(p.squadraA), nomeB = nomeSquadra(p.squadraB);
       return `
-      <div class="match">
-        <div class="top"><span>${dStr}${p.ora?' · '+p.ora:''}</span><span>${p.girone?('Girone '+p.girone):''}</span></div>
-        <div class="teams">
-          <span class="tn${winA?' win':''}">${nomeSquadra(p.squadraA)}</span>
-          <span class="score">${giocata?p.puntiA:'–'}</span>
+      <article class="mcard">
+        ${dateBlock}
+        <div class="mbody">
+          <div class="mrow">
+            ${crestHtml(nomeA)}
+            <span class="mteam${winA?' win':''}">${nomeA}</span>
+            <span class="mscore${winA?' win':''}">${giocata?p.puntiA:'–'}</span>
+          </div>
+          <div class="mrow">
+            ${crestHtml(nomeB)}
+            <span class="mteam${winB?' win':''}">${nomeB}</span>
+            <span class="mscore${winB?' win':''}">${giocata?p.puntiB:'–'}</span>
+          </div>
+          ${p.palestra?`<div class="mfoot"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nomePalestra(p.palestra))}" target="_blank" rel="noopener">📍 ${nomePalestra(p.palestra)}</a></div>`:''}
         </div>
-        <div class="teams" style="margin-top:6px">
-          <span class="tn${winB?' win':''}">${nomeSquadra(p.squadraB)}</span>
-          <span class="score">${giocata?p.puntiB:'–'}</span>
-        </div>
-        ${p.palestra?`<div class="venue">📍 ${nomePalestra(p.palestra)}</div>`:''}
-      </div>`;
+      </article>`;
     }).join('')}
   `).join('');
 }
 
 function renderClassifica(){
   const el = document.getElementById('classificaList');
-  if(!SQUADRE.length){ el.innerHTML = '<p class="empty">Nessuna squadra inserita ancora.</p>'; return; }
-  const gironi = {};
-  SQUADRE.forEach(s => { (gironi[s.girone||'—'] ||= []).push(s.id); });
-  el.innerHTML = Object.keys(gironi).sort().map(g => {
+  const gironiVeri = gironiOrdinati().filter(g => g.tipo==='girone');
+  if(!SQUADRE.length || !gironiVeri.length){ el.innerHTML = '<p class="empty">Nessun girone inserito ancora.</p>'; return; }
+  el.innerHTML = gironiVeri.map(g => {
+    const squadreG = SQUADRE.filter(s => s.girone===g.id).map(s=>s.id);
     const T = {};
-    gironi[g].forEach(id => T[id] = {id, g:0, v:0, p:0, n:0, pf:0, ps:0, pt:0});
-    PARTITE.filter(m => m.girone===g && m.puntiA!=null && m.puntiB!=null).forEach(m => {
+    squadreG.forEach(id => T[id] = {id, g:0, v:0, p:0, n:0, pf:0, ps:0, pt:0});
+    PARTITE.filter(m => m.fase===g.id && m.puntiA!=null && m.puntiB!=null).forEach(m => {
       const A=T[m.squadraA], B=T[m.squadraB];
       if(!A||!B) return;
       A.g++; B.g++; A.pf+=m.puntiA; A.ps+=m.puntiB; B.pf+=m.puntiB; B.ps+=m.puntiA;
@@ -215,11 +273,26 @@ function renderClassifica(){
       else {A.n++;B.n++;A.pt+=1;B.pt+=1;}
     });
     const rows = Object.values(T).sort((x,y)=>y.pt-x.pt||(y.pf-y.ps)-(x.pf-x.ps));
-    return `<h3 class="gname">Girone ${g}</h3>
+    return `<h3 class="gname">${g.nome}</h3>
       <table class="cl">
         <thead><tr><th></th><th>Squadra</th><th>G</th><th>V</th><th>P</th><th>Pt</th></tr></thead>
-        <tbody>${rows.map((r,i)=>`<tr><td class="pos">${i+1}</td><td>${nomeSquadra(r.id)}</td><td>${r.g}</td><td>${r.v}</td><td>${r.p}</td><td><b>${r.pt}</b></td></tr>`).join('')}</tbody>
+        <tbody>${rows.length?rows.map((r,i)=>`<tr><td class="pos">${i+1}</td><td>${nomeSquadra(r.id)}</td><td>${r.g}</td><td>${r.v}</td><td>${r.p}</td><td><b>${r.pt}</b></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nessuna squadra in questo girone.</td></tr>'}</tbody>
       </table>`;
+  }).join('');
+}
+
+function renderNews(){
+  const el = document.getElementById('newsList');
+  if(!NEWS.length){ el.innerHTML = '<p class="empty">Nessuna news pubblicata ancora.</p>'; return; }
+  el.innerHTML = NEWS.slice().sort((a,b)=>(a.data||'')<(b.data||'')?1:-1).map(n => {
+    const d = n.data ? new Date(n.data+'T00:00:00') : null;
+    const dStr = d ? d.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) : '';
+    return `
+    <div class="card news-card">
+      <div class="ndate">${dStr}</div>
+      <h4>${n.titolo}</h4>
+      ${n.testo?`<p>${n.testo}</p>`:''}
+    </div>`;
   }).join('');
 }
 
@@ -233,7 +306,7 @@ function renderPalestre(){
     </div>`).join('');
 }
 
-function renderAll(){ renderSquadre(); renderCalendario(); renderClassifica(); renderPalestre(); }
+function renderAll(){ renderSquadre(); renderCalendario(); renderClassifica(); renderPalestre(); renderNews(); }
 
 function sub(coll, arr, cb){
   onSnapshot(collection(db, coll), snap => {
@@ -245,6 +318,8 @@ function sub(coll, arr, cb){
 sub('jit_squadre', SQUADRE, renderAll);
 sub('jit_palestre', PALESTRE, renderAll);
 sub('jit_partite', PARTITE, renderAll);
+sub('jit_gironi', GIRONI, renderAll);
+sub('jit_news', NEWS, renderNews);
 
 document.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();

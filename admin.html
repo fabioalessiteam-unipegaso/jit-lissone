@@ -24,8 +24,8 @@ button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; p
 .btn-ghost { background:var(--surface2); color:var(--ink); border:1px solid var(--subtle); }
 .btn-danger { background:rgba(255,82,82,.15); color:var(--danger); border:1px solid rgba(255,82,82,.4); }
 .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
-.tabs { display:flex; gap:6px; margin:16px 0; background:var(--surface2); border-radius:999px; padding:4px; }
-.tabs button { flex:1; background:transparent; color:var(--muted); border-radius:999px; }
+.tabs { display:flex; gap:6px; margin:16px 0; background:var(--surface2); border-radius:999px; padding:4px; flex-wrap:wrap; }
+.tabs button { flex:1; min-width:72px; background:transparent; color:var(--muted); border-radius:999px; }
 .tabs button.active { background:var(--gold); color:#1a1200; }
 .view { display:none; } .view.active { display:block; }
 .item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line2); gap:10px; }
@@ -67,6 +67,8 @@ a.back { color:var(--muted); font-size:12.5px; text-decoration:underline; displa
       <button data-t="squadre" class="active">Squadre</button>
       <button data-t="palestre">Palestre</button>
       <button data-t="partite">Partite</button>
+      <button data-t="gironi">Gironi</button>
+      <button data-t="news">News</button>
     </div>
 
     <!-- SQUADRE -->
@@ -75,7 +77,7 @@ a.back { color:var(--muted); font-size:12.5px; text-decoration:underline; displa
         <h3 style="margin:0 0 4px">Nuova squadra</h3>
         <label>Nome squadra</label><input id="sqNome">
         <label>Nazione / provenienza</label><input id="sqNazione" placeholder="es. Italia">
-        <label>Girone</label><input id="sqGirone" placeholder="es. A">
+        <label>Girone</label><select id="sqGirone"></select>
         <label style="margin-top:14px">Roster</label>
         <div id="rosterRows"></div>
         <div class="row"><button class="btn-ghost" id="addRosterRow" type="button">+ Giocatore</button></div>
@@ -101,8 +103,7 @@ a.back { color:var(--muted); font-size:12.5px; text-decoration:underline; displa
     <div class="view" id="t-partite">
       <div class="card">
         <h3 style="margin:0 0 4px">Nuova / modifica partita</h3>
-        <label>Fase</label><input id="mFase" placeholder="es. Girone, Quarti, Semifinale, Finale">
-        <label>Girone</label><input id="mGirone" placeholder="es. A (lascia vuoto per eliminazione diretta)">
+        <label>Girone / Fase</label><select id="mFase"></select>
         <label>Squadra A</label><select id="mSquadraA"></select>
         <label>Squadra B</label><select id="mSquadraB"></select>
         <label>Palestra</label><select id="mPalestra"></select>
@@ -116,6 +117,37 @@ a.back { color:var(--muted); font-size:12.5px; text-decoration:underline; displa
         <div class="msg" id="mMsg"></div>
       </div>
       <div class="card"><div id="mList"></div></div>
+    </div>
+
+    <!-- GIRONI -->
+    <div class="view" id="t-gironi">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Nuovo girone / fase</h3>
+        <p class="sub" style="margin:0 0 8px">Un "girone" (A, B, C, D…) ha una classifica calcolata in automatico ed è assegnabile alle squadre. Una "fase" (Semifinale, Finale, Finale 3°-4° posto…) serve solo per il calendario e i risultati, non ha classifica.</p>
+        <label>Nome</label><input id="giNome" placeholder="es. Girone A / Semifinale / Finale 3-4 posto">
+        <label>Tipo</label>
+        <select id="giTipo">
+          <option value="girone">Girone (con classifica)</option>
+          <option value="fase">Fase finale (senza classifica)</option>
+        </select>
+        <label>Ordine</label><input type="number" id="giOrdine" placeholder="es. 1" value="1">
+        <div class="row"><button class="btn-primary" id="giSave">Salva</button><button class="btn-ghost hide" id="giCancelEdit" type="button">Annulla modifica</button></div>
+        <div class="msg" id="giMsg"></div>
+      </div>
+      <div class="card"><div id="giList"></div></div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="view" id="t-news">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Nuova news</h3>
+        <label>Titolo</label><input id="nwTitolo">
+        <label>Testo</label><textarea id="nwTesto" rows="4" style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--subtle); background:var(--input-bg); color:var(--ink); font-size:14.5px; font-family:inherit; resize:vertical"></textarea>
+        <label>Data</label><input type="date" id="nwData">
+        <div class="row"><button class="btn-primary" id="nwSave">Pubblica</button><button class="btn-ghost hide" id="nwCancelEdit" type="button">Annulla modifica</button></div>
+        <div class="msg" id="nwMsg"></div>
+      </div>
+      <div class="card"><div id="nwList"></div></div>
     </div>
   </div>
 </div>
@@ -161,8 +193,8 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   $('t-'+b.dataset.t).classList.add('active');
 }));
 
-let SQUADRE = [], PALESTRE = [], PARTITE = [];
-let editSq = null, editPa = null, editM = null;
+let SQUADRE = [], PALESTRE = [], PARTITE = [], GIRONI = [], NEWS = [];
+let editSq = null, editPa = null, editM = null, editGi = null, editNw = null;
 
 function addRosterRow(p={}){
   const div = document.createElement('div');
@@ -190,12 +222,13 @@ function resetSquadraForm(){
   $('sqNome').value=''; $('sqNazione').value=''; $('sqGirone').value='';
   $('rosterRows').innerHTML=''; $('sqCancelEdit').classList.add('hide'); $('sqMsg').textContent='';
 }
+function nomeGirone(id){ return GIRONI.find(g=>g.id===id)?.nome || ''; }
 $('sqCancelEdit').addEventListener('click', resetSquadraForm);
 
 $('sqSave').addEventListener('click', async () => {
   const nome = $('sqNome').value.trim();
   if(!nome){ $('sqMsg').textContent = 'Serve almeno il nome.'; return; }
-  const data = { nome, nazione:$('sqNazione').value.trim(), girone:$('sqGirone').value.trim().toUpperCase(), roster: readRoster() };
+  const data = { nome, nazione:$('sqNazione').value.trim(), girone:$('sqGirone').value, roster: readRoster() };
   try {
     if(editSq) await setDoc(doc(db,'jit_squadre',editSq), data);
     else await addDoc(collection(db,'jit_squadre'), data);
@@ -207,7 +240,7 @@ $('sqSave').addEventListener('click', async () => {
 function renderSqList(){
   $('sqList').innerHTML = SQUADRE.length ? SQUADRE.map(s => `
     <div class="item">
-      <div><b>${s.nome}</b><br><span class="meta">${s.girone?('Girone '+s.girone+' · '):''}${s.nazione||''} · ${(s.roster||[]).length} giocatori</span></div>
+      <div><b>${s.nome}</b><br><span class="meta">${nomeGirone(s.girone)?(nomeGirone(s.girone)+' · '):''}${s.nazione||''} · ${(s.roster||[]).length} giocatori</span></div>
       <div class="acts">
         <button class="btn-ghost" data-edit="${s.id}">Modifica</button>
         <button class="btn-danger" data-del="${s.id}">Elimina</button>
@@ -262,20 +295,26 @@ function renderPaList(){
   }));
 }
 
+function gironiOrdinati(){ return GIRONI.slice().sort((a,b)=>(a.ordine??0)-(b.ordine??0)); }
+
 function fillSelects(){
   const opt = s => `<option value="${s.id}">${s.nome}</option>`;
-  const cur = { a:$('mSquadraA').value, b:$('mSquadraB').value, p:$('mPalestra').value };
+  const cur = { a:$('mSquadraA').value, b:$('mSquadraB').value, p:$('mPalestra').value, f:$('mFase').value, sg:$('sqGirone').value };
   $('mSquadraA').innerHTML = '<option value="">—</option>' + SQUADRE.map(opt).join('');
   $('mSquadraB').innerHTML = '<option value="">—</option>' + SQUADRE.map(opt).join('');
   $('mPalestra').innerHTML = '<option value="">—</option>' + PALESTRE.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');
+  $('mFase').innerHTML = '<option value="">—</option>' + gironiOrdinati().map(opt).join('');
+  $('sqGirone').innerHTML = '<option value="">—</option>' + gironiOrdinati().filter(g=>g.tipo==='girone').map(opt).join('');
   if(cur.a) $('mSquadraA').value = cur.a;
   if(cur.b) $('mSquadraB').value = cur.b;
   if(cur.p) $('mPalestra').value = cur.p;
+  if(cur.f) $('mFase').value = cur.f;
+  if(cur.sg) $('sqGirone').value = cur.sg;
 }
 
 function resetMatchForm(){
   editM = null;
-  $('mFase').value=''; $('mGirone').value=''; $('mSquadraA').value=''; $('mSquadraB').value='';
+  $('mFase').value=''; $('mSquadraA').value=''; $('mSquadraB').value='';
   $('mPalestra').value=''; $('mData').value=''; $('mOra').value=''; $('mPuntiA').value=''; $('mPuntiB').value='';
   $('mCancelEdit').classList.add('hide'); $('mMsg').textContent='';
 }
@@ -284,8 +323,7 @@ $('mSave').addEventListener('click', async () => {
   const squadraA = $('mSquadraA').value, squadraB = $('mSquadraB').value;
   if(!squadraA || !squadraB){ $('mMsg').textContent = 'Seleziona entrambe le squadre.'; return; }
   const data = {
-    fase: $('mFase').value.trim() || 'Girone',
-    girone: $('mGirone').value.trim().toUpperCase(),
+    fase: $('mFase').value || '',
     squadraA, squadraB,
     palestra: $('mPalestra').value || null,
     data: $('mData').value || null,
@@ -305,7 +343,7 @@ function renderMList(){
   $('mList').innerHTML = PARTITE.length ? PARTITE.slice().sort((a,b)=>(a.data||'')<(b.data||'')?-1:1).map(m => `
     <div class="item">
       <div><b>${nome(m.squadraA)} vs ${nome(m.squadraB)}</b><br>
-        <span class="meta">${m.fase||''}${m.girone?(' · Girone '+m.girone):''}${m.data?(' · '+m.data):''}${m.ora?(' '+m.ora):''}${(m.puntiA!=null&&m.puntiB!=null)?(' · '+m.puntiA+'-'+m.puntiB):''}</span></div>
+        <span class="meta">${nomeGirone(m.fase)||'—'}${m.data?(' · '+m.data):''}${m.ora?(' '+m.ora):''}${(m.puntiA!=null&&m.puntiB!=null)?(' · '+m.puntiA+'-'+m.puntiB):''}</span></div>
       <div class="acts">
         <button class="btn-ghost" data-edit="${m.id}">Modifica</button>
         <button class="btn-danger" data-del="${m.id}">Elimina</button>
@@ -314,8 +352,8 @@ function renderMList(){
   $('mList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
     const m = PARTITE.find(x=>x.id===b.dataset.edit);
     editM = m.id;
-    $('mFase').value=m.fase||''; $('mGirone').value=m.girone||'';
     fillSelects();
+    $('mFase').value=m.fase||'';
     $('mSquadraA').value=m.squadraA||''; $('mSquadraB').value=m.squadraB||''; $('mPalestra').value=m.palestra||'';
     $('mData').value=m.data||''; $('mOra').value=m.ora||'';
     $('mPuntiA').value=m.puntiA??''; $('mPuntiB').value=m.puntiB??'';
@@ -327,6 +365,83 @@ function renderMList(){
   }));
 }
 
+function resetGironeForm(){
+  editGi = null; $('giNome').value=''; $('giTipo').value='girone'; $('giOrdine').value='1';
+  $('giCancelEdit').classList.add('hide'); $('giMsg').textContent='';
+}
+$('giCancelEdit').addEventListener('click', resetGironeForm);
+$('giSave').addEventListener('click', async () => {
+  const nome = $('giNome').value.trim();
+  if(!nome){ $('giMsg').textContent = 'Serve almeno il nome.'; return; }
+  const data = { nome, tipo: $('giTipo').value, ordine: parseInt($('giOrdine').value,10) || 0 };
+  try {
+    if(editGi) await setDoc(doc(db,'jit_gironi',editGi), data);
+    else await addDoc(collection(db,'jit_gironi'), data);
+    $('giMsg').textContent = 'Salvato.';
+    resetGironeForm();
+  } catch(e){ $('giMsg').textContent = 'Errore: ' + e.message; }
+});
+function renderGiList(){
+  $('giList').innerHTML = GIRONI.length ? gironiOrdinati().map(g => `
+    <div class="item">
+      <div><b>${g.nome}</b><br><span class="meta">${g.tipo==='girone'?'Girone (con classifica)':'Fase finale'} · ordine ${g.ordine??0}</span></div>
+      <div class="acts">
+        <button class="btn-ghost" data-edit="${g.id}">Modifica</button>
+        <button class="btn-danger" data-del="${g.id}">Elimina</button>
+      </div>
+    </div>`).join('') : '<p class="meta">Nessun girone/fase.</p>';
+  $('giList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const g = GIRONI.find(x=>x.id===b.dataset.edit);
+    editGi = g.id;
+    $('giNome').value=g.nome||''; $('giTipo').value=g.tipo||'girone'; $('giOrdine').value=g.ordine??0;
+    $('giCancelEdit').classList.remove('hide');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  $('giList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if(confirm('Eliminare questo girone/fase? Le squadre o partite che lo usano resteranno senza girone assegnato.')) await deleteDoc(doc(db,'jit_gironi',b.dataset.del));
+  }));
+}
+
+function resetNewsForm(){
+  editNw = null; $('nwTitolo').value=''; $('nwTesto').value='';
+  $('nwData').value = new Date().toISOString().slice(0,10);
+  $('nwCancelEdit').classList.add('hide'); $('nwMsg').textContent='';
+}
+$('nwCancelEdit').addEventListener('click', resetNewsForm);
+$('nwSave').addEventListener('click', async () => {
+  const titolo = $('nwTitolo').value.trim();
+  if(!titolo){ $('nwMsg').textContent = 'Serve almeno il titolo.'; return; }
+  const data = { titolo, testo: $('nwTesto').value.trim(), data: $('nwData').value || new Date().toISOString().slice(0,10) };
+  try {
+    if(editNw) await setDoc(doc(db,'jit_news',editNw), data);
+    else await addDoc(collection(db,'jit_news'), data);
+    $('nwMsg').textContent = 'Pubblicato.';
+    resetNewsForm();
+  } catch(e){ $('nwMsg').textContent = 'Errore: ' + e.message; }
+});
+function renderNwList(){
+  $('nwList').innerHTML = NEWS.length ? NEWS.slice().sort((a,b)=>(a.data||'')<(b.data||'')?1:-1).map(n => `
+    <div class="item">
+      <div><b>${n.titolo}</b><br><span class="meta">${n.data||''}${n.testo?(' · '+n.testo.slice(0,60)+(n.testo.length>60?'…':'')):''}</span></div>
+      <div class="acts">
+        <button class="btn-ghost" data-edit="${n.id}">Modifica</button>
+        <button class="btn-danger" data-del="${n.id}">Elimina</button>
+      </div>
+    </div>`).join('') : '<p class="meta">Nessuna news.</p>';
+  $('nwList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const n = NEWS.find(x=>x.id===b.dataset.edit);
+    editNw = n.id;
+    $('nwTitolo').value=n.titolo||''; $('nwTesto').value=n.testo||''; $('nwData').value=n.data||'';
+    $('nwCancelEdit').classList.remove('hide');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  $('nwList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if(confirm('Eliminare questa news?')) await deleteDoc(doc(db,'jit_news',b.dataset.del));
+  }));
+}
+resetNewsForm();
+resetGironeForm();
+
 function sub(coll, arr, cb){
   onSnapshot(collection(db, coll), snap => {
     arr.length = 0;
@@ -337,6 +452,8 @@ function sub(coll, arr, cb){
 sub('jit_squadre', SQUADRE, () => { renderSqList(); fillSelects(); renderMList(); });
 sub('jit_palestre', PALESTRE, () => { renderPaList(); fillSelects(); });
 sub('jit_partite', PARTITE, renderMList);
+sub('jit_gironi', GIRONI, () => { renderGiList(); fillSelects(); renderSqList(); renderMList(); });
+sub('jit_news', NEWS, renderNwList);
 </script>
 </body>
 </html>
