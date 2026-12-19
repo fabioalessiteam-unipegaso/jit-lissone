@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JIT Lissone – Area organizzatori</title>
-<meta name="theme-color" content="#07070b">
+<meta name="theme-color" content="#0947a7">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:           #07070b;
-  --surface:      rgba(17, 19, 28, 0.84);
-  --surface2:     rgba(255, 255, 255, 0.045);
-  --ink:          #f7f7fb;
-  --muted:        #8c92a8;
-  --subtle:       rgba(255, 255, 255, 0.14);
-  --gold:         #f5b82e;
-  --gold-light:   #ffe184;
-  --gold-soft:    rgba(245, 184, 46, 0.14);
-  --coral:        #ff5e2b;
-  --line2:        rgba(255, 255, 255, 0.085);
-  --input-bg:     rgba(7, 8, 13, 0.88);
+  --bg:           #040814;
+  --surface:      rgba(11, 21, 44, 0.84);
+  --surface2:     rgba(120, 170, 255, 0.065);
+  --ink:          #f5f8ff;
+  --muted:        #8498c0;
+  --subtle:       rgba(120, 170, 255, 0.22);
+  --gold:         #2573f5;
+  --gold-light:   #78c8ff;
+  --gold-soft:    rgba(9, 71, 167, 0.24);
+  --coral:        #00b3ff;
+  --line2:        rgba(120, 170, 255, 0.12);
+  --input-bg:     rgba(5, 12, 30, 0.9);
   --radius-lg:    24px;
   --radius-md:    16px;
   --danger:       #ff5c6c;
@@ -43,8 +43,8 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 10% 0%, rgba(245,184,46,0.18), transparent 40%),
-    radial-gradient(circle at 95% 20%, rgba(255,94,43,0.14), transparent 42%);
+    radial-gradient(circle at 10% 0%, rgba(9,71,167,0.34), transparent 40%),
+    radial-gradient(circle at 95% 20%, rgba(0,179,255,0.20), transparent 42%);
   pointer-events: none;
 }
 .wrap { max-width: 780px; margin: 0 auto; padding: 22px 16px 64px; }
@@ -74,7 +74,7 @@ h1 {
   margin: 6px 0 4px;
 }
 h1 span {
-  background: linear-gradient(125deg, #fff1b8, #f5b82e 55%, #ff6b35);
+  background: linear-gradient(125deg, #ffffff, #8ad4ff 52%, #00b3ff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -128,9 +128,9 @@ button {
 }
 button:hover { transform: translateY(-1px); }
 .btn-primary {
-  background: linear-gradient(135deg, #ffe184, #f5b82e 58%, #ff981f);
-  color: #161000;
-  box-shadow: 0 8px 20px -8px rgba(245,184,46,0.7);
+  background: linear-gradient(135deg, #1b65e6, #0947a7 58%, #0095db);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -8px rgba(9,71,167,0.75);
 }
 .btn-ghost { background: var(--surface2); color: var(--ink); border: 1px solid var(--subtle); }
 .btn-danger { background: rgba(255,92,108,.14); color: var(--danger); border: 1px solid rgba(255,92,108,.35); }
@@ -156,9 +156,9 @@ button:hover { transform: translateY(-1px); }
   padding: 9px 14px;
 }
 .tabs button.active {
-  background: linear-gradient(135deg, #ffe184, #f5b82e);
-  color: #161000;
-  box-shadow: 0 6px 16px -6px rgba(245,184,46,0.6);
+  background: linear-gradient(135deg, #1b65e6, #0947a7);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(9,71,167,0.65);
 }
 .view { display: none; } .view.active { display: block; }
 .item {
@@ -176,7 +176,7 @@ button:hover { transform: translateY(-1px); }
 .item .acts button { padding: 7px 12px; font-size: 12px; }
 .rosterRow { display: grid; grid-template-columns: 52px 1fr 90px 72px 34px; gap: 6px; margin-bottom: 7px; align-items: center; }
 .rosterRow input { padding: 8px 9px; font-size: 13px; border-radius: 10px; }
-#loginCard { max-width: 390px; margin: 64px auto; padding: 28px 24px; border-color: rgba(245,184,46,0.3); }
+#loginCard { max-width: 390px; margin: 64px auto; padding: 28px 24px; border-color: rgba(110,185,255,0.34); }
 .hide { display: none; }
 .msg { font-size: 13px; color: var(--gold-light); margin-top: 10px; min-height: 18px; font-weight: 600; }
 </style>
