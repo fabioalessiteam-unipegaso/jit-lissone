@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIT Lissone – Area organizzatori</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#070c1a; --surface:#0e1830; --surface2:#121d3a; --ink:#f0f3fb; --muted:#8a93b3;
+  --subtle:#27345a; --gold:#f0b429; --gold-light:#ffd369; --line2:rgba(255,255,255,0.08);
+  --input-bg:#0a1226; --radius-lg:18px; --radius-md:12px; --danger:#ff5252;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; }
+.wrap { max-width:720px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:28px; margin:6px 0 2px; }
+.sub { color:var(--muted); font-size:13.5px; margin:0 0 18px; }
+.card { background:var(--surface); border:1px solid var(--line2); border-radius:var(--radius-md); padding:18px; margin-bottom:16px; }
+label { display:block; font-size:12px; color:var(--muted); font-weight:600; margin:10px 0 4px; text-transform:uppercase; letter-spacing:.03em; }
+input, select { width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--subtle); background:var(--input-bg); color:var(--ink); font-size:14.5px; font-family:inherit; }
+button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; padding:10px 16px; font-weight:700; font-size:14px; }
+.btn-primary { background:var(--gold); color:#1a1200; }
+.btn-ghost { background:var(--surface2); color:var(--ink); border:1px solid var(--subtle); }
+.btn-danger { background:rgba(255,82,82,.15); color:var(--danger); border:1px solid rgba(255,82,82,.4); }
+.row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.tabs { display:flex; gap:6px; margin:16px 0; background:var(--surface2); border-radius:999px; padding:4px; }
+.tabs button { flex:1; background:transparent; color:var(--muted); border-radius:999px; }
+.tabs button.active { background:var(--gold); color:#1a1200; }
+.view { display:none; } .view.active { display:block; }
+.item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--line2); gap:10px; }
+.item:first-child { border-top:none; }
+.item b { font-size:14.5px; } .item .meta { color:var(--muted); font-size:12px; }
+.item .acts { display:flex; gap:6px; flex:none; }
+.item .acts button { padding:6px 10px; font-size:12.5px; }
+.rosterRow { display:grid; grid-template-columns:50px 1fr 90px 70px 32px; gap:6px; margin-bottom:6px; align-items:center; }
+.rosterRow input { padding:7px 8px; font-size:13.5px; }
+#loginCard { max-width:360px; margin:60px auto; }
+.hide { display:none; }
+.msg { font-size:13px; color:var(--gold-light); margin-top:8px; min-height:16px; }
+a.back { color:var(--muted); font-size:12.5px; text-decoration:underline; display:inline-block; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./index.html">← Torna al sito</a>
+
+  <div id="loginCard" class="card">
+    <h1>Area organizzatori</h1>
+    <p class="sub">JIT Lissone — accesso riservato</p>
+    <label>Email</label>
+    <input type="email" id="loginEmail" autocomplete="username">
+    <label>Password</label>
+    <input type="password" id="loginPass" autocomplete="current-password">
+    <div class="row"><button class="btn-primary" id="loginBtn">Accedi</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <h1>JIT Lissone <span style="color:var(--gold-light)">admin</span></h1>
+    <p class="sub">Squadre, palestre, calendario e risultati.</p>
+    <div class="row" style="margin-top:-6px;margin-bottom:10px">
+      <button class="btn-ghost" id="logoutBtn">Esci</button>
+    </div>
+
+    <div class="tabs">
+      <button data-t="squadre" class="active">Squadre</button>
+      <button data-t="palestre">Palestre</button>
+      <button data-t="partite">Partite</button>
+    </div>
+
+    <!-- SQUADRE -->
+    <div class="view active" id="t-squadre">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Nuova squadra</h3>
+        <label>Nome squadra</label><input id="sqNome">
+        <label>Nazione / provenienza</label><input id="sqNazione" placeholder="es. Italia">
+        <label>Girone</label><input id="sqGirone" placeholder="es. A">
+        <label style="margin-top:14px">Roster</label>
+        <div id="rosterRows"></div>
+        <div class="row"><button class="btn-ghost" id="addRosterRow" type="button">+ Giocatore</button></div>
+        <div class="row"><button class="btn-primary" id="sqSave">Salva squadra</button><button class="btn-ghost hide" id="sqCancelEdit" type="button">Annulla modifica</button></div>
+        <div class="msg" id="sqMsg"></div>
+      </div>
+      <div class="card"><div id="sqList"></div></div>
+    </div>
+
+    <!-- PALESTRE -->
+    <div class="view" id="t-palestre">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Nuova palestra</h3>
+        <label>Nome</label><input id="paNome">
+        <label>Indirizzo</label><input id="paIndirizzo">
+        <div class="row"><button class="btn-primary" id="paSave">Salva palestra</button><button class="btn-ghost hide" id="paCancelEdit" type="button">Annulla modifica</button></div>
+        <div class="msg" id="paMsg"></div>
+      </div>
+      <div class="card"><div id="paList"></div></div>
+    </div>
+
+    <!-- PARTITE -->
+    <div class="view" id="t-partite">
+      <div class="card">
+        <h3 style="margin:0 0 4px">Nuova / modifica partita</h3>
+        <label>Fase</label><input id="mFase" placeholder="es. Girone, Quarti, Semifinale, Finale">
+        <label>Girone</label><input id="mGirone" placeholder="es. A (lascia vuoto per eliminazione diretta)">
+        <label>Squadra A</label><select id="mSquadraA"></select>
+        <label>Squadra B</label><select id="mSquadraB"></select>
+        <label>Palestra</label><select id="mPalestra"></select>
+        <label>Data</label><input type="date" id="mData">
+        <label>Ora</label><input type="time" id="mOra">
+        <div class="row">
+          <div style="flex:1"><label>Punti A</label><input type="number" id="mPuntiA"></div>
+          <div style="flex:1"><label>Punti B</label><input type="number" id="mPuntiB"></div>
+        </div>
+        <div class="row"><button class="btn-primary" id="mSave">Salva partita</button><button class="btn-ghost hide" id="mCancelEdit" type="button">Annulla modifica</button></div>
+        <div class="msg" id="mMsg"></div>
+      </div>
+      <div class="card"><div id="mList"></div></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, addDoc }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD9RZjACqJpPggh3FXUwTFod8iuo49QxNU",
+  authDomain: "lissone-rosso-live.firebaseapp.com",
+  projectId: "lissone-rosso-live",
+  storageBucket: "lissone-rosso-live.firebasestorage.app",
+  messagingSenderId: "524875731908",
+  appId: "1:524875731908:web:4b913434c2fec4a4d24a91"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+$('loginBtn').addEventListener('click', async () => {
+  $('loginMsg').textContent = '...';
+  try {
+    await signInWithEmailAndPassword(auth, $('loginEmail').value.trim(), $('loginPass').value);
+  } catch(e) { $('loginMsg').textContent = 'Accesso non riuscito: ' + e.message; }
+});
+$('logoutBtn').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, user => {
+  $('loginCard').classList.toggle('hide', !!user);
+  $('app').classList.toggle('hide', !user);
+});
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $('t-'+b.dataset.t).classList.add('active');
+}));
+
+let SQUADRE = [], PALESTRE = [], PARTITE = [];
+let editSq = null, editPa = null, editM = null;
+
+function addRosterRow(p={}){
+  const div = document.createElement('div');
+  div.className = 'rosterRow';
+  div.innerHTML = `
+    <input placeholder="#" data-k="numero" value="${p.numero??''}">
+    <input placeholder="Nome" data-k="nome" value="${p.nome??''}">
+    <input placeholder="Ruolo" data-k="ruolo" value="${p.ruolo??''}">
+    <input placeholder="Anno" data-k="anno" value="${p.anno??''}">
+    <button type="button" class="btn-danger" style="padding:6px">✕</button>`;
+  div.querySelector('button').addEventListener('click', () => div.remove());
+  $('rosterRows').appendChild(div);
+}
+$('addRosterRow').addEventListener('click', () => addRosterRow());
+
+function readRoster(){
+  return [...$('rosterRows').querySelectorAll('.rosterRow')].map(div => {
+    const g = k => div.querySelector(`[data-k="${k}"]`).value.trim();
+    return { numero:g('numero'), nome:g('nome'), ruolo:g('ruolo'), anno:g('anno') };
+  }).filter(p => p.nome);
+}
+
+function resetSquadraForm(){
+  editSq = null;
+  $('sqNome').value=''; $('sqNazione').value=''; $('sqGirone').value='';
+  $('rosterRows').innerHTML=''; $('sqCancelEdit').classList.add('hide'); $('sqMsg').textContent='';
+}
+$('sqCancelEdit').addEventListener('click', resetSquadraForm);
+
+$('sqSave').addEventListener('click', async () => {
+  const nome = $('sqNome').value.trim();
+  if(!nome){ $('sqMsg').textContent = 'Serve almeno il nome.'; return; }
+  const data = { nome, nazione:$('sqNazione').value.trim(), girone:$('sqGirone').value.trim().toUpperCase(), roster: readRoster() };
+  try {
+    if(editSq) await setDoc(doc(db,'jit_squadre',editSq), data);
+    else await addDoc(collection(db,'jit_squadre'), data);
+    $('sqMsg').textContent = 'Salvato.';
+    resetSquadraForm();
+  } catch(e){ $('sqMsg').textContent = 'Errore: ' + e.message; }
+});
+
+function renderSqList(){
+  $('sqList').innerHTML = SQUADRE.length ? SQUADRE.map(s => `
+    <div class="item">
+      <div><b>${s.nome}</b><br><span class="meta">${s.girone?('Girone '+s.girone+' · '):''}${s.nazione||''} · ${(s.roster||[]).length} giocatori</span></div>
+      <div class="acts">
+        <button class="btn-ghost" data-edit="${s.id}">Modifica</button>
+        <button class="btn-danger" data-del="${s.id}">Elimina</button>
+      </div>
+    </div>`).join('') : '<p class="meta">Nessuna squadra.</p>';
+  $('sqList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const s = SQUADRE.find(x=>x.id===b.dataset.edit);
+    editSq = s.id;
+    $('sqNome').value=s.nome||''; $('sqNazione').value=s.nazione||''; $('sqGirone').value=s.girone||'';
+    $('rosterRows').innerHTML=''; (s.roster||[]).forEach(addRosterRow);
+    $('sqCancelEdit').classList.remove('hide');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  $('sqList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if(confirm('Eliminare questa squadra?')) await deleteDoc(doc(db,'jit_squadre',b.dataset.del));
+  }));
+}
+
+function resetPalestraForm(){
+  editPa = null; $('paNome').value=''; $('paIndirizzo').value='';
+  $('paCancelEdit').classList.add('hide'); $('paMsg').textContent='';
+}
+$('paCancelEdit').addEventListener('click', resetPalestraForm);
+$('paSave').addEventListener('click', async () => {
+  const nome = $('paNome').value.trim();
+  if(!nome){ $('paMsg').textContent = 'Serve almeno il nome.'; return; }
+  const data = { nome, indirizzo: $('paIndirizzo').value.trim() };
+  try {
+    if(editPa) await setDoc(doc(db,'jit_palestre',editPa), data);
+    else await addDoc(collection(db,'jit_palestre'), data);
+    $('paMsg').textContent = 'Salvato.';
+    resetPalestraForm();
+  } catch(e){ $('paMsg').textContent = 'Errore: ' + e.message; }
+});
+function renderPaList(){
+  $('paList').innerHTML = PALESTRE.length ? PALESTRE.map(p => `
+    <div class="item">
+      <div><b>${p.nome}</b><br><span class="meta">${p.indirizzo||''}</span></div>
+      <div class="acts">
+        <button class="btn-ghost" data-edit="${p.id}">Modifica</button>
+        <button class="btn-danger" data-del="${p.id}">Elimina</button>
+      </div>
+    </div>`).join('') : '<p class="meta">Nessuna palestra.</p>';
+  $('paList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const p = PALESTRE.find(x=>x.id===b.dataset.edit);
+    editPa = p.id; $('paNome').value=p.nome||''; $('paIndirizzo').value=p.indirizzo||'';
+    $('paCancelEdit').classList.remove('hide');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  $('paList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if(confirm('Eliminare questa palestra?')) await deleteDoc(doc(db,'jit_palestre',b.dataset.del));
+  }));
+}
+
+function fillSelects(){
+  const opt = s => `<option value="${s.id}">${s.nome}</option>`;
+  const cur = { a:$('mSquadraA').value, b:$('mSquadraB').value, p:$('mPalestra').value };
+  $('mSquadraA').innerHTML = '<option value="">—</option>' + SQUADRE.map(opt).join('');
+  $('mSquadraB').innerHTML = '<option value="">—</option>' + SQUADRE.map(opt).join('');
+  $('mPalestra').innerHTML = '<option value="">—</option>' + PALESTRE.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');
+  if(cur.a) $('mSquadraA').value = cur.a;
+  if(cur.b) $('mSquadraB').value = cur.b;
+  if(cur.p) $('mPalestra').value = cur.p;
+}
+
+function resetMatchForm(){
+  editM = null;
+  $('mFase').value=''; $('mGirone').value=''; $('mSquadraA').value=''; $('mSquadraB').value='';
+  $('mPalestra').value=''; $('mData').value=''; $('mOra').value=''; $('mPuntiA').value=''; $('mPuntiB').value='';
+  $('mCancelEdit').classList.add('hide'); $('mMsg').textContent='';
+}
+$('mCancelEdit').addEventListener('click', resetMatchForm);
+$('mSave').addEventListener('click', async () => {
+  const squadraA = $('mSquadraA').value, squadraB = $('mSquadraB').value;
+  if(!squadraA || !squadraB){ $('mMsg').textContent = 'Seleziona entrambe le squadre.'; return; }
+  const data = {
+    fase: $('mFase').value.trim() || 'Girone',
+    girone: $('mGirone').value.trim().toUpperCase(),
+    squadraA, squadraB,
+    palestra: $('mPalestra').value || null,
+    data: $('mData').value || null,
+    ora: $('mOra').value || null,
+    puntiA: $('mPuntiA').value === '' ? null : parseInt($('mPuntiA').value,10),
+    puntiB: $('mPuntiB').value === '' ? null : parseInt($('mPuntiB').value,10),
+  };
+  try {
+    if(editM) await setDoc(doc(db,'jit_partite',editM), data);
+    else await addDoc(collection(db,'jit_partite'), data);
+    $('mMsg').textContent = 'Salvato.';
+    resetMatchForm();
+  } catch(e){ $('mMsg').textContent = 'Errore: ' + e.message; }
+});
+function renderMList(){
+  const nome = id => SQUADRE.find(s=>s.id===id)?.nome || '?';
+  $('mList').innerHTML = PARTITE.length ? PARTITE.slice().sort((a,b)=>(a.data||'')<(b.data||'')?-1:1).map(m => `
+    <div class="item">
+      <div><b>${nome(m.squadraA)} vs ${nome(m.squadraB)}</b><br>
+        <span class="meta">${m.fase||''}${m.girone?(' · Girone '+m.girone):''}${m.data?(' · '+m.data):''}${m.ora?(' '+m.ora):''}${(m.puntiA!=null&&m.puntiB!=null)?(' · '+m.puntiA+'-'+m.puntiB):''}</span></div>
+      <div class="acts">
+        <button class="btn-ghost" data-edit="${m.id}">Modifica</button>
+        <button class="btn-danger" data-del="${m.id}">Elimina</button>
+      </div>
+    </div>`).join('') : '<p class="meta">Nessuna partita.</p>';
+  $('mList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const m = PARTITE.find(x=>x.id===b.dataset.edit);
+    editM = m.id;
+    $('mFase').value=m.fase||''; $('mGirone').value=m.girone||'';
+    fillSelects();
+    $('mSquadraA').value=m.squadraA||''; $('mSquadraB').value=m.squadraB||''; $('mPalestra').value=m.palestra||'';
+    $('mData').value=m.data||''; $('mOra').value=m.ora||'';
+    $('mPuntiA').value=m.puntiA??''; $('mPuntiB').value=m.puntiB??'';
+    $('mCancelEdit').classList.remove('hide');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  $('mList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if(confirm('Eliminare questa partita?')) await deleteDoc(doc(db,'jit_partite',b.dataset.del));
+  }));
+}
+
+function sub(coll, arr, cb){
+  onSnapshot(collection(db, coll), snap => {
+    arr.length = 0;
+    snap.forEach(d => arr.push({id:d.id, ...d.data()}));
+    cb();
+  });
+}
+sub('jit_squadre', SQUADRE, () => { renderSqList(); fillSelects(); renderMList(); });
+sub('jit_palestre', PALESTRE, () => { renderPaList(); fillSelects(); });
+sub('jit_partite', PARTITE, renderMList);
+</script>
+</body>
+</html>

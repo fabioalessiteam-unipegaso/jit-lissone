@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JIT Lissone – Junior International Tournament</title>
+<meta name="theme-color" content="#0a1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #070c1a;
+  --surface:   #0e1830;
+  --surface2:  #121d3a;
+  --ink:       #f0f3fb;
+  --muted:     #8a93b3;
+  --subtle:    #27345a;
+  --gold:      #f0b429;
+  --gold-glow: rgba(240,180,41,0.35);
+  --gold-light:#ffd369;
+  --blue:      #3d6bff;
+  --blue-glow: rgba(61,107,255,0.3);
+  --win:       #00e676;
+  --loss:      #ff5252;
+  --line2:     rgba(255,255,255,0.07);
+  --input-bg:  rgba(5,10,24,0.8);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; min-height:100vh; }
+.wrap { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+.hero { background:linear-gradient(135deg,#0d1836 0%,#1a2b5c 55%,#0a1226 100%); border:1px solid rgba(240,180,41,0.25); border-radius:var(--radius-lg); padding:24px 22px; box-shadow:0 10px 40px rgba(0,0,0,0.4); }
+.hero .ed { color:var(--gold-light); font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; letter-spacing:.08em; text-transform:uppercase; }
+.hero h1 { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:34px; line-height:1; margin:6px 0 4px; }
+.hero h1 span { color:var(--gold); }
+.hero p { margin:0; color:var(--muted); font-size:14px; }
+.tabs { display:flex; gap:6px; margin:18px 0; background:var(--surface2); border-radius:999px; padding:4px; overflow-x:auto; }
+.tabs a { flex:1; text-align:center; padding:9px 10px; border-radius:999px; color:var(--muted); text-decoration:none; font-weight:700; font-size:13.5px; white-space:nowrap; }
+.tabs a[aria-current="true"] { background:var(--gold); color:#1a1200; }
+section.view { display:none; }
+section.view.active { display:block; }
+h2.sec { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:24px; margin:18px 0 4px; }
+.sub { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+.card { background:var(--surface); border:1px solid var(--line2); border-radius:var(--radius-md); padding:16px 18px; margin-bottom:12px; }
+.team-head { display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.team-head b { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:19px; }
+.team-head .meta { color:var(--muted); font-size:12.5px; }
+.girone-pill { display:inline-block; background:rgba(240,180,41,.15); border:1px solid rgba(240,180,41,.35); color:var(--gold-light); font-size:11px; font-weight:700; border-radius:999px; padding:2px 9px; margin-left:8px; }
+.roster { margin-top:12px; display:none; border-top:1px solid var(--line2); padding-top:12px; }
+.roster.open { display:block; }
+.roster table { width:100%; border-collapse:collapse; font-size:13.5px; }
+.roster th { text-align:left; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; padding:4px 6px; }
+.roster td { padding:5px 6px; border-top:1px solid var(--line2); }
+.chev { color:var(--muted); font-size:13px; }
+.match { background:var(--surface); border:1px solid var(--line2); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:10px; }
+.match .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); margin-bottom:8px; }
+.match .teams { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.match .tn { font-weight:700; font-size:15.5px; flex:1; }
+.match .tn.win { color:var(--gold-light); }
+.match .score { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:22px; background:var(--input-bg); border:1px solid var(--subtle); border-radius:8px; min-width:40px; text-align:center; padding:2px 8px; }
+.match .venue { margin-top:8px; font-size:12.5px; color:var(--muted); }
+h3.gname { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:18px; color:var(--gold-light); margin:22px 0 8px; text-transform:uppercase; letter-spacing:.03em; }
+table.cl { width:100%; border-collapse:collapse; font-size:13.5px; margin-bottom:8px; }
+table.cl th { text-align:left; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; padding:6px; }
+table.cl td { padding:7px 6px; border-top:1px solid var(--line2); }
+table.cl td.pos { color:var(--muted); font-weight:800; width:20px; }
+.venue-card { display:flex; justify-content:space-between; align-items:center; }
+.venue-card a { color:var(--gold-light); font-size:12.5px; text-decoration:underline; }
+.empty { color:var(--muted); font-size:13.5px; padding:10px 2px; }
+a.admin-link { display:block; text-align:center; margin-top:28px; color:var(--muted); font-size:12.5px; text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="ed">XXXIII Edizione</div>
+    <h1>JIT <span>Lissone</span></h1>
+    <p>Junior International Tournament "Città di Lissone" · U19 · Pasqua 2027</p>
+  </header>
+
+  <nav class="tabs">
+    <a href="#squadre" data-tab="squadre" aria-current="true">Squadre</a>
+    <a href="#calendario" data-tab="calendario">Calendario</a>
+    <a href="#classifica" data-tab="classifica">Risultati</a>
+    <a href="#palestre" data-tab="palestre">Palestre</a>
+  </nav>
+
+  <section class="view active" id="v-squadre">
+    <h2 class="sec">Squadre</h2>
+    <p class="sub">Tocca una squadra per vedere il roster.</p>
+    <div id="squadreList"><p class="empty">Caricamento…</p></div>
+  </section>
+
+  <section class="view" id="v-calendario">
+    <h2 class="sec">Calendario</h2>
+    <p class="sub">Tutte le partite del torneo, girone per girone.</p>
+    <div id="calendarioList"><p class="empty">Caricamento…</p></div>
+  </section>
+
+  <section class="view" id="v-classifica">
+    <h2 class="sec">Risultati &amp; Classifica</h2>
+    <p class="sub">Classifica calcolata in automatico dai risultati inseriti (2 punti vittoria, 1 pareggio, 0 sconfitta).</p>
+    <div id="classificaList"><p class="empty">Caricamento…</p></div>
+  </section>
+
+  <section class="view" id="v-palestre">
+    <h2 class="sec">Palestre</h2>
+    <p class="sub">Dove si gioca.</p>
+    <div id="palestreList"><p class="empty">Caricamento…</p></div>
+  </section>
+
+  <a class="admin-link" href="./admin.html">Area organizzatori →</a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD9RZjACqJpPggh3FXUwTFod8iuo49QxNU",
+  authDomain: "lissone-rosso-live.firebaseapp.com",
+  projectId: "lissone-rosso-live",
+  storageBucket: "lissone-rosso-live.firebasestorage.app",
+  messagingSenderId: "524875731908",
+  appId: "1:524875731908:web:4b913434c2fec4a4d24a91"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let SQUADRE = [], PALESTRE = [], PARTITE = [];
+const byId = (arr, id) => arr.find(x => x.id === id);
+const nomeSquadra = id => byId(SQUADRE, id)?.nome || '—';
+const nomePalestra = id => byId(PALESTRE, id)?.nome || '';
+
+function renderSquadre(){
+  const el = document.getElementById('squadreList');
+  if(!SQUADRE.length){ el.innerHTML = '<p class="empty">Nessuna squadra inserita ancora.</p>'; return; }
+  const gironi = {};
+  SQUADRE.forEach(s => { (gironi[s.girone||'—'] ||= []).push(s); });
+  el.innerHTML = Object.keys(gironi).sort().map(g => `
+    <h3 class="gname">Girone ${g}</h3>
+    ${gironi[g].map(s => `
+      <div class="card">
+        <div class="team-head" data-toggle="${s.id}">
+          <div><b>${s.nome}</b> ${s.nazione?`<span class="girone-pill">${s.nazione}</span>`:''}</div>
+          <span class="chev">▾</span>
+        </div>
+        <div class="roster" id="roster-${s.id}">
+          ${(s.roster&&s.roster.length) ? `
+            <table>
+              <thead><tr><th>#</th><th>Nome</th><th>Ruolo</th><th>Anno</th></tr></thead>
+              <tbody>${s.roster.map(p=>`<tr><td>${p.numero??''}</td><td>${p.nome||''}</td><td>${p.ruolo||''}</td><td>${p.anno||''}</td></tr>`).join('')}</tbody>
+            </table>` : '<p class="empty">Roster non ancora inserito.</p>'}
+        </div>
+      </div>`).join('')}
+  `).join('');
+  el.querySelectorAll('[data-toggle]').forEach(h => h.addEventListener('click', () => {
+    document.getElementById('roster-'+h.dataset.toggle).classList.toggle('open');
+  }));
+}
+
+function renderCalendario(){
+  const el = document.getElementById('calendarioList');
+  if(!PARTITE.length){ el.innerHTML = '<p class="empty">Calendario non ancora pubblicato.</p>'; return; }
+  const gironi = {};
+  PARTITE.slice().sort((a,b)=>(a.data+(a.ora||''))<(b.data+(b.ora||''))?-1:1)
+    .forEach(p => { (gironi[p.fase||p.girone||'—'] ||= []).push(p); });
+  el.innerHTML = Object.keys(gironi).sort().map(f => `
+    <h3 class="gname">${f}</h3>
+    ${gironi[f].map(p => {
+      const giocata = p.puntiA!=null && p.puntiB!=null;
+      const winA = giocata && p.puntiA>p.puntiB, winB = giocata && p.puntiB>p.puntiA;
+      const d = p.data ? new Date(p.data+'T00:00:00') : null;
+      const dStr = d ? d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}) : '';
+      return `
+      <div class="match">
+        <div class="top"><span>${dStr}${p.ora?' · '+p.ora:''}</span><span>${p.girone?('Girone '+p.girone):''}</span></div>
+        <div class="teams">
+          <span class="tn${winA?' win':''}">${nomeSquadra(p.squadraA)}</span>
+          <span class="score">${giocata?p.puntiA:'–'}</span>
+        </div>
+        <div class="teams" style="margin-top:6px">
+          <span class="tn${winB?' win':''}">${nomeSquadra(p.squadraB)}</span>
+          <span class="score">${giocata?p.puntiB:'–'}</span>
+        </div>
+        ${p.palestra?`<div class="venue">📍 ${nomePalestra(p.palestra)}</div>`:''}
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+
+function renderClassifica(){
+  const el = document.getElementById('classificaList');
+  if(!SQUADRE.length){ el.innerHTML = '<p class="empty">Nessuna squadra inserita ancora.</p>'; return; }
+  const gironi = {};
+  SQUADRE.forEach(s => { (gironi[s.girone||'—'] ||= []).push(s.id); });
+  el.innerHTML = Object.keys(gironi).sort().map(g => {
+    const T = {};
+    gironi[g].forEach(id => T[id] = {id, g:0, v:0, p:0, n:0, pf:0, ps:0, pt:0});
+    PARTITE.filter(m => m.girone===g && m.puntiA!=null && m.puntiB!=null).forEach(m => {
+      const A=T[m.squadraA], B=T[m.squadraB];
+      if(!A||!B) return;
+      A.g++; B.g++; A.pf+=m.puntiA; A.ps+=m.puntiB; B.pf+=m.puntiB; B.ps+=m.puntiA;
+      if(m.puntiA>m.puntiB){A.v++;A.pt+=2;B.p++;}
+      else if(m.puntiB>m.puntiA){B.v++;B.pt+=2;A.p++;}
+      else {A.n++;B.n++;A.pt+=1;B.pt+=1;}
+    });
+    const rows = Object.values(T).sort((x,y)=>y.pt-x.pt||(y.pf-y.ps)-(x.pf-x.ps));
+    return `<h3 class="gname">Girone ${g}</h3>
+      <table class="cl">
+        <thead><tr><th></th><th>Squadra</th><th>G</th><th>V</th><th>P</th><th>Pt</th></tr></thead>
+        <tbody>${rows.map((r,i)=>`<tr><td class="pos">${i+1}</td><td>${nomeSquadra(r.id)}</td><td>${r.g}</td><td>${r.v}</td><td>${r.p}</td><td><b>${r.pt}</b></td></tr>`).join('')}</tbody>
+      </table>`;
+  }).join('');
+}
+
+function renderPalestre(){
+  const el = document.getElementById('palestreList');
+  if(!PALESTRE.length){ el.innerHTML = '<p class="empty">Nessuna palestra inserita ancora.</p>'; return; }
+  el.innerHTML = PALESTRE.map(p => `
+    <div class="card venue-card">
+      <div><b>${p.nome}</b><br><span class="sub" style="margin:0">${p.indirizzo||''}</span></div>
+      ${p.indirizzo?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.nome+' '+p.indirizzo)}" target="_blank" rel="noopener">Mappa</a>`:''}
+    </div>`).join('');
+}
+
+function renderAll(){ renderSquadre(); renderCalendario(); renderClassifica(); renderPalestre(); }
+
+function sub(coll, arr, cb){
+  onSnapshot(collection(db, coll), snap => {
+    arr.length = 0;
+    snap.forEach(d => arr.push({id:d.id, ...d.data()}));
+    cb();
+  }, () => {});
+}
+sub('jit_squadre', SQUADRE, renderAll);
+sub('jit_palestre', PALESTRE, renderAll);
+sub('jit_partite', PARTITE, renderAll);
+
+document.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelectorAll('.tabs a').forEach(x=>x.removeAttribute('aria-current'));
+  a.setAttribute('aria-current','true');
+  document.querySelectorAll('section.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('v-'+a.dataset.tab).classList.add('active');
+}));
+</script>
+</body>
+</html>
