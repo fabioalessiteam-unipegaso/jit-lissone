@@ -1880,7 +1880,7 @@ function renderHeroMeta(){
   // Spotlight card (Finale > latest played > next upcoming)
   const sp = document.getElementById('heroSpotlight');
   if(!PARTITE.length){ sp.innerHTML = ''; return; }
-  const finaleMatch = PARTITE.find(p => isFinalName(nomeGirone(p.fase)));
+  const finaleMatch = PARTITE.find(p => isFinalName(nomeGirone(p.fase)) && p.squadraA && p.squadraB);
   const played = PARTITE.filter(p => p.puntiA != null && p.puntiB != null)
     .sort((a,b) => ((b.data||'')+(b.ora||'')).localeCompare((a.data||'')+(a.ora||'')));
   const upcoming = PARTITE.filter(p => p.puntiA == null || p.puntiB == null)
