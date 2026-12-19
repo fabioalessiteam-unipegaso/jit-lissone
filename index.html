@@ -334,17 +334,29 @@ if('serviceWorker' in navigator){
 }
 let deferredInstallPrompt = null;
 const installBtn = document.getElementById('installBtn');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+
+if(!isStandalone) installBtn.classList.add('show');
+
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredInstallPrompt = e;
   installBtn.classList.add('show');
 });
 installBtn.addEventListener('click', async () => {
-  if(!deferredInstallPrompt) return;
-  installBtn.classList.remove('show');
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
+  if(deferredInstallPrompt){
+    installBtn.classList.remove('show');
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    return;
+  }
+  if(isIOS){
+    alert('Per installare l\'app: tocca il pulsante Condividi (il quadrato con la freccia verso l\'alto, in basso su Safari) e poi scegli "Aggiungi alla schermata Home".');
+  } else {
+    alert('Per installare l\'app: apri il menu del browser (di solito in alto a destra, tre puntini ⋮) e cerca la voce "Installa app" o "Aggiungi alla schermata Home".');
+  }
 });
 window.addEventListener('appinstalled', () => installBtn.classList.remove('show'));
 </script>
